@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ximpo",
+  "version": "${version}",
+  "name": "XIMPO CLIENT",
+  "description": "A client-side visual HUD and interface mod.",
+  "authors": ["lata61684-tech"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.ximpo.client.XimpoClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
