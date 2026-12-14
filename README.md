@@ -1,36 +1,40 @@
 # XIMPO CLIENT
 
-An original client-side Fabric HUD and visual-customisation project for Minecraft Java Edition. The design will use its own compact dark interface and branding; it will not copy Prestige Client's proprietary artwork or source.
+An original client-side Fabric HUD and visual customisation mod for Minecraft Java Edition. XIMPO has its own dark interface and branding; it does not use Prestige Client source or artwork.
 
-## Current status
-
-This repository currently contains the project README only. It is **not yet a working mod, compiled JAR, or downloadable release**.
-
-## Target
+## Target platform
 
 - Minecraft Java Edition 1.21.11
-- Fabric mod loader
-- Java 21 toolchain
-- Third-party launchers may support Fabric profiles, depending on their own setup and the installed game version.
+- Fabric Loader 0.18.1+
+- Fabric API 0.141.1+1.21.11
+- Java 21
 
-## Safe development scope
+## Included in the current foundation
 
-Planned features for this project:
-- Original XIMPO HUD layout and draggable HUD panels
-- HUD visibility and scale settings
-- Theme and accent-colour settings
-- FPS, coordinates, direction, and session information display
-- Config save/load and reset
-- Visual effects and interface customisation
-- Clear module list with settings UI for supported, non-combat features
+- Right Shift opens the XIMPO ClickGUI
+- Dark custom interface with accent-colour cycling
+- HUD switches for branding, FPS, coordinates, and facing direction
+- Settings saved to `config/ximpo.properties`
+- Client-only Fabric entrypoint and Gradle build workflow
 
-This project will not implement automated attacks, weapon-use automation, aimbots, or other combat automation.
+## Scope
 
-## Fabric references
+XIMPO focuses on visual customisation and non-combat client utilities. It does not include automated attacks, weapon-use automation, aimbots, or combat automation.
 
-- Fabric 1.21.11 setup: https://fabricmc.net/use/?version=1.21.11
-- Fabric 1.21.11 developer documentation: https://docs.fabricmc.net/
+## Build
 
-## Build status
+Run:
 
-No build has been verified and no JAR has been published yet. A release link will be added only after the project builds successfully.
+```bash
+gradle build --no-daemon
+```
+
+The mod JAR is generated under `build/libs/`. GitHub Actions uploads the build output as an artifact after a successful workflow run.
+
+## Installation
+
+Use a Minecraft 1.21.11 Fabric profile with Java 21, then place the built `ximpo-client-*.jar` in the instance's `mods` folder alongside Fabric API.
+
+## Build verification
+
+A JAR is not considered ready until the GitHub Actions build completes successfully. Check the Actions tab for the latest run and its artifact.
