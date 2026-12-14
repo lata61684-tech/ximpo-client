@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "ximpo-client"
+rootProject.name = "silicon-client"
