@@ -31,28 +31,28 @@ public final class XimpoClient implements ClientModInitializer {
     private static int accent = 0xFFB36BFF;
     private static KeyMapping openGui;
 
+    private static final String[] CATEGORIES = {
+        "Combat", "Crystal PvP", "Mace PvP", "Player",
+        "Render", "Misc", "Crystal", "Sword", "Mace",
+        "Cart", "Spear", "UHC", "Nethpot", "Visual"
+    };
+    private static String selectedCategory = "Render";
+
     @Override
     public void onInitializeClient() {
         loadConfig();
-
         KeyMapping.Category category = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("ximpo", "main")
         );
         openGui = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.ximpo.open_gui",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_RIGHT_SHIFT,
-            category
+            "key.ximpo.open_gui", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_RIGHT_SHIFT, category
         ));
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGui.consumeClick()) {
-                if (client.screen == null) {
-                    client.setScreen(new XimpoScreen());
-                }
+                if (client.screen == null) client.setScreen(new XimpoScreen());
             }
         });
-
         HudElementRegistry.addLast(
             Identifier.fromNamespaceAndPath("ximpo", "main_hud"),
             (graphics, tickCounter) -> renderHud(graphics)
@@ -62,10 +62,9 @@ public final class XimpoClient implements ClientModInitializer {
     private static void renderHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
-
         int y = 8;
         if (showBranding) {
-            graphics.drawString(mc.font, "XIMPO", 8, y, accent, true);
+            graphics.drawString(mc.font, "XIMPO CLIENT", 8, y, accent, true);
             y += 13;
         }
         if (showFps) {
@@ -73,8 +72,8 @@ public final class XimpoClient implements ClientModInitializer {
             y += 12;
         }
         if (showCoords) {
-            graphics.drawString(mc.font,
-                "XYZ  " + (int) mc.player.getX() + "  " + (int) mc.player.getY() + "  " + (int) mc.player.getZ(),
+            graphics.drawString(mc.font, "XYZ  " + (int) mc.player.getX() + "  "
+                + (int) mc.player.getY() + "  " + (int) mc.player.getZ(),
                 8, y, 0xFFFFFFFF, true);
             y += 12;
         }
@@ -90,18 +89,14 @@ public final class XimpoClient implements ClientModInitializer {
         try {
             Files.createDirectories(configPath.getParent());
             if (Files.exists(configPath)) {
-                try (InputStream in = Files.newInputStream(configPath)) {
-                    CONFIG.load(in);
-                }
+                try (InputStream in = Files.newInputStream(configPath)) { CONFIG.load(in); }
             }
             showFps = Boolean.parseBoolean(CONFIG.getProperty("hud.fps", "true"));
             showCoords = Boolean.parseBoolean(CONFIG.getProperty("hud.coords", "true"));
             showDirection = Boolean.parseBoolean(CONFIG.getProperty("hud.direction", "true"));
             showBranding = Boolean.parseBoolean(CONFIG.getProperty("hud.branding", "true"));
-            accent = Integer.parseUnsignedInt(CONFIG.getProperty("theme.accent", "FFB36BFF"), 16);
-        } catch (IOException | NumberFormatException ignored) {
-            // Defaults are used if the config is missing or invalid.
-        }
+            accent = (int) Long.parseLong(CONFIG.getProperty("theme.accent", "FFB36BFF"), 16);
+        } catch (IOException | NumberFormatException ignored) { }
     }
 
     private static void saveConfig() {
@@ -115,79 +110,108 @@ public final class XimpoClient implements ClientModInitializer {
             try (OutputStream out = Files.newOutputStream(configPath)) {
                 CONFIG.store(out, "XIMPO CLIENT settings");
             }
-        } catch (IOException ignored) {
-            // The client remains usable even if settings cannot be saved.
-        }
+        } catch (IOException ignored) { }
+    }
+
+    private static Component stateLabel(String name, boolean enabled) {
+        return Component.literal(name + "  [" + (enabled ? "ON" : "OFF") + "]");
     }
 
     private static final class XimpoScreen extends Screen {
-        private XimpoScreen() {
-            super(Component.literal("XIMPO CLIENT"));
-        }
+        private XimpoScreen() { super(Component.literal("XIMPO CLIENT")); }
 
         @Override
         protected void init() {
             clearWidgets();
-            int panelWidth = 430;
-            int left = (width - panelWidth) / 2;
-            int top = Math.max(24, (height - 280) / 2);
+            int left = Math.max(12, (width - 620) / 2);
+            int top = Math.max(12, (height - 350) / 2);
 
-            addRenderableWidget(Button.builder(label("Branding", showBranding), b -> {
-                showBranding = !showBranding; saveConfig(); rebuild();
-            }).bounds(left + 150, top + 74, 245, 22).build());
+            int columns = 4;
+            for (int i = 0; i < CATEGORIES.length; i++) {
+                final String name = CATEGORIES[i];
+                int col = i % columns;
+                int row = i / columns;
+                addRenderableWidget(Button.builder(Component.literal(
+                    (selectedCategory.equals(name) ? "> " : "") + name),
+                    b -> { selectedCategory = name; rebuild(); })
+                    .bounds(left + col * 154, top + row * 25, 148, 21).build());
+            }
 
-            addRenderableWidget(Button.builder(label("FPS Counter", showFps), b -> {
-                showFps = !showFps; saveConfig(); rebuild();
-            }).bounds(left + 150, top + 102, 245, 22).build());
-
-            addRenderableWidget(Button.builder(label("Coordinates", showCoords), b -> {
-                showCoords = !showCoords; saveConfig(); rebuild();
-            }).bounds(left + 150, top + 130, 245, 22).build());
-
-            addRenderableWidget(Button.builder(label("Direction", showDirection), b -> {
-                showDirection = !showDirection; saveConfig(); rebuild();
-            }).bounds(left + 150, top + 158, 245, 22).build());
-
-            addRenderableWidget(Button.builder(Component.literal("Change accent colour"), b -> {
-                accent = accent == 0xFFB36BFF ? 0xFF55D6BE :
-                    accent == 0xFF55D6BE ? 0xFFFFC857 : 0xFFB36BFF;
-                saveConfig();
-            }).bounds(left + 150, top + 190, 245, 22).build());
+            int panelTop = top + 100;
+            if (selectedCategory.equals("Render") || selectedCategory.equals("Visual")) {
+                addToggle(left + 190, panelTop, "Branding HUD", 0);
+                addToggle(left + 190, panelTop + 28, "FPS Counter", 1);
+                addToggle(left + 190, panelTop + 56, "Coordinates", 2);
+                addToggle(left + 190, panelTop + 84, "Direction", 3);
+                addRenderableWidget(Button.builder(Component.literal("Change theme colour"), b -> {
+                    accent = accent == 0xFFB36BFF ? 0xFF55D6BE :
+                        accent == 0xFF55D6BE ? 0xFFFFC857 : 0xFFB36BFF;
+                    saveConfig();
+                }).bounds(left + 190, panelTop + 120, 250, 22).build());
+            } else if (selectedCategory.equals("Misc")) {
+                addRenderableWidget(Button.builder(Component.literal("Save current config"), b -> saveConfig())
+                    .bounds(left + 190, panelTop, 250, 22).build());
+                addRenderableWidget(Button.builder(Component.literal("Reload config"), b -> {
+                    loadConfig(); rebuild();
+                }).bounds(left + 190, panelTop + 30, 250, 22).build());
+            }
 
             addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-                .bounds(left + 150, top + 230, 245, 22).build());
+                .bounds(left + 470, top + 310, 120, 24).build());
         }
 
-        private static Component label(String name, boolean enabled) {
-            return Component.literal(name + "  [" + (enabled ? "ON" : "OFF") + "]");
+        private void addToggle(int x, int y, String name, int type) {
+            boolean enabled = switch (type) {
+                case 0 -> showBranding;
+                case 1 -> showFps;
+                case 2 -> showCoords;
+                default -> showDirection;
+            };
+            addRenderableWidget(Button.builder(stateLabel(name, enabled), b -> {
+                switch (type) {
+                    case 0 -> showBranding = !showBranding;
+                    case 1 -> showFps = !showFps;
+                    case 2 -> showCoords = !showCoords;
+                    default -> showDirection = !showDirection;
+                }
+                saveConfig();
+                rebuild();
+            }).bounds(x, y, 250, 22).build());
         }
 
-        private void rebuild() {
-            clearWidgets();
-            init();
-        }
+        private void rebuild() { clearWidgets(); init(); }
 
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
             renderBackground(graphics, mouseX, mouseY, delta);
-            int panelWidth = 430;
-            int panelHeight = 280;
-            int left = (width - panelWidth) / 2;
-            int top = (height - panelHeight) / 2;
+            int left = Math.max(12, (width - 620) / 2);
+            int top = Math.max(12, (height - 350) / 2);
+            graphics.fill(left - 8, top - 8, left + 628, top + 350, 0xF014151D);
+            graphics.fill(left - 8, top - 8, left + 628, top - 3, accent);
+            graphics.drawString(font, "XIMPO CLIENT  /  " + selectedCategory,
+                left, top - 1, accent, true);
+            graphics.drawString(font, "SAFE CLIENT BUILD  •  Right Shift: open menu",
+                left, top + 300, 0xFF9A9BA8, false);
 
-            graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xF014151D);
-            graphics.fill(left, top, left + panelWidth, top + 3, accent);
-            graphics.fill(left + 16, top + 48, left + 132, top + 258, 0xFF1D1F2A);
-            graphics.drawString(font, "XIMPO CLIENT", left + 18, top + 16, accent, true);
-            graphics.drawString(font, "VISUALS", left + 26, top + 66, 0xFFFFFFFF, true);
-            graphics.drawString(font, "HUD MODULES", left + 150, top + 54, 0xFFFFFFFF, true);
-            graphics.drawString(font, "Right Shift  •  Toggle menu", left + 18, top + 260, 0xFF9A9BA8, false);
+            if (!selectedCategory.equals("Render") && !selectedCategory.equals("Visual")
+                && !selectedCategory.equals("Misc")) {
+                graphics.drawString(font, "This category is reserved for fair-play utilities.",
+                    left + 190, top + 108, 0xFFFFFFFF, false);
+                graphics.drawString(font, "Automated aiming, targeting and combat actions are not included.",
+                    left + 190, top + 126, 0xFFB9BAC6, false);
+            } else if (selectedCategory.equals("Render") || selectedCategory.equals("Visual")) {
+                graphics.drawString(font, "WORKING VISUAL MODULES", left + 190, top + 88,
+                    0xFFFFFFFF, true);
+            } else {
+                graphics.drawString(font, "CONFIGURATION", left + 190, top + 88,
+                    0xFFFFFFFF, true);
+                graphics.drawString(font, "Settings are stored in config/ximpo.properties",
+                    left + 190, top + 70, 0xFFB9BAC6, false);
+            }
             super.render(graphics, mouseX, mouseY, delta);
         }
 
         @Override
-        public boolean isPauseScreen() {
-            return false;
-        }
+        public boolean isPauseScreen() { return false; }
     }
 }
