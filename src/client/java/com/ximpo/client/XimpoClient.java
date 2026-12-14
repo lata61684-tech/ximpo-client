@@ -38,6 +38,23 @@ public final class XimpoClient implements ClientModInitializer {
     };
     private static String selectedCategory = "Render";
 
+    private static final java.util.Map<String, String[]> MODULES = java.util.Map.ofEntries(
+        java.util.Map.entry("Combat", new String[]{"Aimbot (not implemented)","Auto Clicker (not implemented)","Bridge Assist (manual utility planned)","Hitboxes (visual only planned)","No Jump Delay (not implemented)","No Miss Delay (not implemented)","Swap Hit (not implemented)","Triggerbot (not implemented)","WTap (not implemented)","Hitflick (not implemented)","Silent Aim (not implemented)"}),
+        java.util.Map.entry("Crystal PvP", new String[]{"Anchor Macro (not implemented)","Auto Crystal (not implemented)","Auto Hit Crystal (not implemented)","Auto Totem (not implemented)","Breach Swap (not implemented)","Double Anchor (not implemented)","Safe Anchor (manual helper planned)","Crystal Optimizer (not implemented)","Auto Drain (not implemented)"}),
+        java.util.Map.entry("Mace PvP", new String[]{"Auto Mace (not implemented)","Auto Pearl Catch (not implemented)","Instant Lunge (not implemented)","Ebounce (not implemented)","Elytra Wind Charge (not implemented)","Wind Charge Macro (not implemented)","Auto Cart (not implemented)"}),
+        java.util.Map.entry("Player", new String[]{"Auto Jump Reset (not implemented)","Fake Lag (not implemented)","Fast XP (not implemented)","Pearl Macro (not implemented)","Pot Macro (not implemented)","Auto Pot (not implemented)","Auto Shield Break (not implemented)","Auto Tool (not implemented)","Fast Place (not implemented)","Sprint (not implemented)"}),
+        java.util.Map.entry("Render", new String[]{"Branding HUD [WORKING]","FPS Counter [WORKING]","Coordinates [WORKING]","Direction [WORKING]","Themes [WORKING]","Hit Effect (planned)","Optimization (planned)"}),
+        java.util.Map.entry("Misc", new String[]{"Save Config [WORKING]","Reload Config [WORKING]","Socials (planned)","Anti Bot (not implemented)","Anti Action (not implemented)","Self Destruct (not implemented)"}),
+        java.util.Map.entry("Crystal", new String[]{"AutoCrystal (not implemented)","Auto Hit Crystal (not implemented)","Anchor Placer & Exploder (not implemented)","Safe Anchor (manual helper planned)"}),
+        java.util.Map.entry("Sword", new String[]{"Triggerbot (not implemented)","Aim Assist (not implemented)","Kill Aura (not implemented)","Silent Aim (not implemented)","Auto Shield Breaker (not implemented)","W Tap (not implemented)","Hit Boxes (visual only planned)"}),
+        java.util.Map.entry("Mace", new String[]{"Auto Mace (not implemented)","Breach Swap (not implemented)","Auto Pearl Catch (not implemented)","Shield Drain (not implemented)","Wind Charge utilities (planned)","Mace Prediction (not implemented)","Auto Re-mace (not implemented)"}),
+        java.util.Map.entry("Cart", new String[]{"Auto Cart Bow (not implemented)","Cart Aura (not implemented)","Xbow Cart (not implemented)","Cart Refill (not implemented)"}),
+        java.util.Map.entry("Spear", new String[]{"Instant Lunge (not implemented)","Extended Reach (not implemented)","Elytra Lunge (not implemented)","Spear D-Tap (not implemented)"}),
+        java.util.Map.entry("UHC", new String[]{"AutoPot (not implemented)","Potion Refill (not implemented)","Velocity (not implemented)","W-Tap (not implemented)","HUD utilities (planned)"}),
+        java.util.Map.entry("Nethpot", new String[]{"Sword kit catalog (not implemented)","AutoPot (not implemented)","Potion Refill (not implemented)"}),
+        java.util.Map.entry("Visual", new String[]{"Branding HUD [WORKING]","FPS Counter [WORKING]","Coordinates [WORKING]","Direction [WORKING]","Themes [WORKING]","ESP / Storage ESP (not implemented)","Spawner ESP (not implemented)","Trajectories (planned)","Target Renderer (not implemented)","Ambience / Particles (planned)","HUD Notifications (planned)"})
+    );
+
     @Override
     public void onInitializeClient() {
         loadConfig();
@@ -193,20 +210,24 @@ public final class XimpoClient implements ClientModInitializer {
             graphics.drawString(font, "SAFE CLIENT BUILD  •  Right Shift: open menu",
                 left, top + 300, 0xFF9A9BA8, false);
 
-            if (!selectedCategory.equals("Render") && !selectedCategory.equals("Visual")
-                && !selectedCategory.equals("Misc")) {
-                graphics.drawString(font, "This category is reserved for fair-play utilities.",
-                    left + 190, top + 108, 0xFFFFFFFF, false);
-                graphics.drawString(font, "Automated aiming, targeting and combat actions are not included.",
-                    left + 190, top + 126, 0xFFB9BAC6, false);
-            } else if (selectedCategory.equals("Render") || selectedCategory.equals("Visual")) {
-                graphics.drawString(font, "WORKING VISUAL MODULES", left + 190, top + 88,
-                    0xFFFFFFFF, true);
-            } else {
-                graphics.drawString(font, "CONFIGURATION", left + 190, top + 88,
-                    0xFFFFFFFF, true);
-                graphics.drawString(font, "Settings are stored in config/ximpo.properties",
-                    left + 190, top + 70, 0xFFB9BAC6, false);
+            graphics.drawString(font, "MODULE CATALOG  •  [WORKING] = functional in this build",
+                left + 190, top + 88, 0xFFFFFFFF, true);
+            String[] entries = MODULES.getOrDefault(selectedCategory, new String[]{"No modules listed."});
+            int lineY = top + 108;
+            for (int i = 0; i < Math.min(entries.length, 10); i++) {
+                int colour = entries[i].contains("[WORKING]") ? 0xFF65D6A5 : 0xFFB9BAC6;
+                graphics.drawString(font, "• " + entries[i], left + 190, lineY, colour, false);
+                lineY += 17;
+            }
+            if (selectedCategory.equals("Misc")) {
+                graphics.drawString(font, "Config file: config/ximpo.properties",
+                    left + 190, top + 280, 0xFF9A9BA8, false);
+            }
+            if (selectedCategory.equals("Combat") || selectedCategory.equals("Crystal PvP")
+                || selectedCategory.equals("Mace PvP") || selectedCategory.equals("Crystal")
+                || selectedCategory.equals("Sword") || selectedCategory.equals("Mace")) {
+                graphics.drawString(font, "Combat automation is intentionally not implemented.",
+                    left + 190, top + 280, 0xFFFFC857, false);
             }
             super.render(graphics, mouseX, mouseY, delta);
         }
