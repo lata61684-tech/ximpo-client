@@ -81,7 +81,7 @@ public final class XimpoClient implements ClientModInitializer {
         if (mc.player == null || mc.options.hideGui) return;
         int y = 8;
         if (showBranding) {
-            graphics.drawString(mc.font, "SILICON CLIENT", 8, y, accent, true);
+            graphics.drawString(mc.font, "PRESTIGE CLIENT", 8, y, accent, true);
             y += 13;
         }
         if (showFps) {
@@ -102,7 +102,7 @@ public final class XimpoClient implements ClientModInitializer {
     }
 
     private static void loadConfig() {
-        configPath = Minecraft.getInstance().gameDirectory.toPath().resolve("config/silicon-client.properties");
+        configPath = Minecraft.getInstance().gameDirectory.toPath().resolve("config/prestige-client.properties");
         try {
             Files.createDirectories(configPath.getParent());
             if (Files.exists(configPath)) {
@@ -125,7 +125,7 @@ public final class XimpoClient implements ClientModInitializer {
         try {
             Files.createDirectories(configPath.getParent());
             try (OutputStream out = Files.newOutputStream(configPath)) {
-                CONFIG.store(out, "SILICON CLIENT settings");
+                CONFIG.store(out, "PRESTIGE CLIENT settings");
             }
         } catch (IOException ignored) { }
     }
@@ -135,7 +135,7 @@ public final class XimpoClient implements ClientModInitializer {
     }
 
     private static final class XimpoScreen extends Screen {
-        private XimpoScreen() { super(Component.literal("SILICON CLIENT")); }
+        private XimpoScreen() { super(Component.literal("PRESTIGE CLIENT")); }
 
         @Override
         protected void init() {
@@ -205,7 +205,7 @@ public final class XimpoClient implements ClientModInitializer {
             int top = Math.max(12, (height - 350) / 2);
             graphics.fill(left - 8, top - 8, left + 628, top + 350, 0xF014151D);
             graphics.fill(left - 8, top - 8, left + 628, top - 3, accent);
-            graphics.drawString(font, "SILICON CLIENT  /  " + selectedCategory,
+            graphics.drawString(font, "PRESTIGE CLIENT  /  " + selectedCategory,
                 left, top - 1, accent, true);
             graphics.drawString(font, "SAFE CLIENT BUILD  •  Right Shift: open menu",
                 left, top + 300, 0xFF9A9BA8, false);
@@ -220,7 +220,7 @@ public final class XimpoClient implements ClientModInitializer {
                 lineY += 17;
             }
             if (selectedCategory.equals("Misc")) {
-                graphics.drawString(font, "Config file: config/silicon-client.properties",
+                graphics.drawString(font, "Config file: config/prestige-client.properties",
                     left + 190, top + 280, 0xFF9A9BA8, false);
             }
             if (selectedCategory.equals("Combat") || selectedCategory.equals("Crystal PvP")
