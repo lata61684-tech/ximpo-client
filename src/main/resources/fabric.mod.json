@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "ximpo",
   "version": "${version}",
-  "name": "SILICON CLIENT",
-  "description": "An original client-side HUD and visual customisation mod.",
+  "name": "PRESTIGE CLIENT",
+  "description": "An original client-side HUD and visual customisation mod for Minecraft 1.21.11.",
   "authors": ["lata61684-tech"],
   "environment": "client",
   "entrypoints": {
