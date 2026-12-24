@@ -1,6 +1,6 @@
-# SILICON CLIENT
+# PRESTIGE CLIENT
 
-An original client-side Fabric HUD and visual customisation mod for Minecraft Java Edition. SILICON CLIENT has its own interface and branding; it does not use Prestige Client source code or artwork.
+An original client-side Fabric utility and visual customisation mod for Minecraft Java Edition. This is an independent project and does not copy proprietary client source code or artwork.
 
 ## Target platform
 - Minecraft Java Edition 1.21.11
@@ -8,20 +8,21 @@ An original client-side Fabric HUD and visual customisation mod for Minecraft Ja
 - Fabric API 0.141.1+1.21.11
 - Java 21
 
-## Current foundation
-- Right Shift opens the SILICON CLIENT ClickGUI
-- Dark interface with accent-colour cycling
-- HUD switches for branding, FPS, coordinates, and facing direction
-- Settings saved to `config/silicon-client.properties`
-- Client-only Fabric entrypoint and GitHub Actions build workflow
+## Functional features in this build
+- Right Shift opens the PRESTIGE CLIENT ClickGUI
+- Dark interface with selectable accent themes
+- HUD toggles for branding, FPS, coordinates, and facing direction
+- Settings saved to `config/prestige-client.properties`
+- Client-only Fabric entrypoint
+- GitHub Actions build workflow that uploads the compiled JAR
 
-## Scope
-This is an independently implemented client-side utility and visual customisation mod. Prestige VIP is proprietary, so this project does not copy its code, artwork, or paid features. Combat automation such as aimbots, triggerbots, automated attacks, or weapon-use macros is not included.
+## Compatibility and scope
+This build contains client-side display and configuration utilities. Combat automation, aim assistance, automated attacks, reach manipulation, backtracking, X-ray/base-finding, and PvP macros are not implemented.
 
 ## Build
 Run `gradle build --no-daemon`. The mod JAR is generated under `build/libs/`. GitHub Actions uploads the JAR as a workflow artifact after a successful build.
 
 ## Installation
-Use a Minecraft 1.21.11 Fabric profile with Java 21, then place the built `silicon-client-*.jar` in the instance's `mods` folder alongside Fabric API.
+Use a Minecraft 1.21.11 Fabric profile with Java 21, then place the built `prestige-client-*.jar` in the instance's `mods` folder alongside Fabric API.
 
-A JAR is only ready to download after the Actions build completes successfully.
+A JAR is ready only after the Actions build completes successfully.
