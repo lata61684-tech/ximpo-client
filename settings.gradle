@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "silicon-client"
+rootProject.name = "prestige-client"
